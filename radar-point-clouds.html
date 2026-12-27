@@ -6,8 +6,8 @@
   <meta name="description" content="Explore simulated 3D point clouds from two mmWave radars observing the same walk in the S5-D2 sequence.">
   <title>Simulating mmWave Radar Point Clouds | Zimeng Zhou</title>
   <link rel="stylesheet" href="assets/site.css?v=smpl">
-  <link rel="stylesheet" href="assets/radar.css?v=orbit20">
-  <script defer src="assets/radar.js?v=orbit20"></script>
+  <link rel="stylesheet" href="assets/radar.css?v=sources20">
+  <script defer src="assets/radar.js?v=sources20"></script>
 </head>
 <body>
   <a class="skip" href="#visualization">Skip to visualization</a>
@@ -26,7 +26,7 @@
   </header>
   <main class="wrap cloud-page" id="visualization">
     <h1>Simulating mmWave Radar Point Clouds</h1>
-    <p class="intro">Two simulated mmWave radars observe the same walk. Rotate the 3D view to compare their detections with the SMPL body model.</p>
+    <p class="intro">Blue points show detections from Radar 1 and orange points from Radar 2. Hover over a point or tap it to see which radar detected it.</p>
     <figure aria-label="Synchronized point clouds from one simulated walk">
       <div class="viewer" id="viewer">
         <div class="toolbar">
@@ -42,7 +42,8 @@
           </div>
         </div>
         <div class="stage">
-          <canvas id="scene" tabindex="0" role="img" aria-label="3D view of two radar point clouds over a walking SMPL model. Drag or use the arrow keys to rotate and tilt. Use plus or minus to zoom and Home to reset."></canvas>
+          <canvas id="scene" tabindex="0" role="img" aria-label="Two opposing radars observe a walking SMPL model. Blue points come from Radar 1 and orange points from Radar 2. Select a visible point to identify its source. Drag or use the arrow keys to rotate and tilt. Use plus or minus to zoom and Home to reset."></canvas>
+          <div id="probe" role="status" hidden><span></span></div>
           <div id="status" role="status">Loading view…</div>
           <span class="hint">Drag to rotate and tilt</span>
         </div>
@@ -59,16 +60,16 @@
         </div>
         <p id="spectra-status" role="status"></p>
       </div>
-      <figcaption>Keeping Pace · S5-D2 · 20 consecutive frames at 50 ms intervals. The plots show Radar 1 at the selected frame. The MVDR spectrum takes the maximum over elevation. Each plot uses its own peak as 0 dB.</figcaption>
+      <figcaption>Keeping Pace · S5-D2 · 20 frames at 50 ms intervals. Radar positions are schematic and not to scale. Both plots show Radar 1 at the selected frame.</figcaption>
     </figure>
     <section class="notes" aria-label="Reading the figure">
       <div>
         <h2>How the views align</h2>
-        <p>I matched the two radars by timestamp to correct a 150 ms start offset. Each view centers on the pelvis and shows only the selected frame. Drag horizontally to compare 36 azimuths or vertically to switch between three elevations. The viewer loads only rendered images.</p>
+        <p>The radars face each other, with Radar 1 mounted higher than Radar 2. I matched their timestamps to correct a 150 ms start offset. Each view centers on the pelvis of the SMPL body model and shows only the selected frame. Drag horizontally to rotate or vertically to change the elevation.</p>
       </div>
       <div>
         <h2>From ADC samples to points</h2>
-        <p>I processed each radar’s simulated ADC samples independently. The range–Doppler map shows how radial velocity varies with range. I used minimum variance distortionless response (MVDR) beamforming to estimate direction, then searched the torso region again for weaker returns.</p>
+        <p>I processed each radar’s simulated ADC samples independently. The range–Doppler map shows how radial velocity varies with range. I used minimum variance distortionless response (MVDR) beamforming to estimate direction, then searched the torso region again for weaker returns. The MVDR plot shows the maximum over elevation. Each plot uses its own peak as 0 dB.</p>
       </div>
     </section>
     <p class="credits">I used the motion tools in <a href="https://github.com/wisermaclab/hermes">WiSeR’s HERMES</a> to adapt <a href="https://mocap.cs.cmu.edu/">CMU MoCap sequence 105_02</a> to this route. <a href="https://smpl.is.tue.mpg.de/bodylicense.html">SMPL-Body</a> courtesy of the Max Planck Institute for Intelligent Systems (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
