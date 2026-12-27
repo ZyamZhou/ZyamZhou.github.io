@@ -12,6 +12,134 @@
   let frame = 0, angle = 0, target = 0, level = 1, zoom = 1;
   let drag, timer, hovering = false, queued = false;
 
+  const colors = ['#0067b2','#d74a0b'];
+  const pick = document.createElement('canvas');
+  pick.width=272; pick.height=440;
+  const source = pick.getContext('2d',{willReadFrequently:true});
+  let tile, pixels, pinned=false;
+  function clearPoint() {
+    pinned=false;
+    $('probe').hidden=true;
+    canvas.removeAttribute('data-source');
+  }
+
+  // Pick the visible dot from its rendered color. Raw detections never leave the renderer.
+  function identify(event) {
+    if (!tile) return;
+    const box = canvas.getBoundingClientRect();
+    const x = event.clientX-box.left, y = event.clientY-box.top;
+    const u = (x-tile.x)/tile.scale, v = (y-tile.y)/tile.scale;
+    const finger = event.pointerType==='touch';
+    const reach = finger ? 10 : 2;
+    if (u<0 || v<0 || u>=pick.width || v>=pick.height || y>=tile.h) return clearPoint();
+    if (!pixels) {
+      source.clearRect(0,0,pick.width,pick.height);
+      source.drawImage(tile.sheet,tile.sx,tile.sy,272,440,0,0,272,440);
+      pixels = source.getImageData(0,0,272,440).data;
+    }
+    let best = reach*reach, id = -1, px, py;
+    const radius = Math.ceil(reach/tile.scale);
+    for (let j=Math.max(0,Math.floor(v)-radius); j<=Math.min(439,Math.floor(v)+radius); j++) {
+      for (let i=Math.max(0,Math.floor(u)-radius); i<=Math.min(271,Math.floor(u)+radius); i++) {
+        const n = (j*272+i)*4, hue = pixels[n+2]-pixels[n];
+        if (pixels[n+3]<200 || Math.abs(hue)<65) continue;
+        const d = ((i+.5-u)**2+(j+.5-v)**2)*tile.scale**2;
+        if (d>=best) continue;
+        best=d; id=hue>0 ? 0 : 1;
+        px=tile.x+(i+.5)*tile.scale;
+        py=tile.y+(j+.5)*tile.scale;
+      }
+    }
+    if (id<0) return clearPoint();
+    const probe = $('probe');
+    canvas.dataset.source = id+1;
+    probe.style.left = px+'px'; probe.style.top = py+'px';
+    probe.firstElementChild.style.marginLeft = (clamp(px,47,box.width-47)-px)+'px';
+    probe.style.setProperty('--source',colors[id]);
+    probe.classList.toggle('below',py<54);
+    const label = 'Radar '+(id+1);
+    if (probe.firstElementChild.textContent!==label) probe.firstElementChild.textContent=label;
+    probe.hidden=false;
+  }
+
+  // Schematic, dimensionless placement. Keep the opposing sensors legible
+  // when the view is end-on or the user magnifies the point cloud.
+  function instruments(w,h,project,c,s,sp,cp,unit,extent,line) {
+    const small = w<520;
+    const width = small ? 66 : 86;
+    const center = w/2;
+    const size = small ? 12 : 16;
+    const dx = w<380 ? 36 : small ? 42 : 58;
+    const margin = Math.min(center-dx, Math.max(unit*.70+size*1.2,center*.34));
+    const side = c>=-1e-7 ? 1 : -1;
+    const outward = extent-.18;
+    const floor = -1;
+    function polygon(points,color,outline) {
+      ctx.beginPath();
+      for (const p of points) ctx.lineTo(...p);
+      ctx.closePath();
+      ctx.fillStyle=color;
+      ctx.fill();
+      if (outline) { ctx.strokeStyle=outline; ctx.lineWidth=.9; ctx.stroke(); }
+    }
+    function device(id) {
+      const dir = id ? 1 : -1, sign=dir*side;
+      const color = colors[id], edge = id ? '#a23508' : '#064f84';
+      const foot = project(dir*outward,-.24, floor);
+      const x = center+sign*clamp(sign*(foot[0]-center),margin,center-dx);
+      const maxY = h-(w<480 ? 16 : x<126 ? 116 : x>w-164 ? 54 : 23);
+      const minY = small ? 50 : 56;
+      const mount = clamp((id ? 1.14 : 1.6)*unit*cp,74,maxY-minY);
+      const bottom = clamp(foot[1],minY+mount,maxY);
+      const top = bottom-mount;
+      const base = bottom-size*1.6;
+      const pole = '#607589';
+      if (zoom<=1.01 && Math.abs(foot[0]-x)>size*2) {
+        ctx.setLineDash([4,4]);
+        line([x,bottom],[clamp(foot[0],22,w-22),clamp(foot[1],12,h-12)],'#a9b7c3');
+        ctx.setLineDash([]);
+      }
+      line([x,top],[x,base],pole,2);
+      for(let j=0;j<3;j++) {
+        const a = j*2*Math.PI/3+dir*Math.PI/2;
+        const u = Math.cos(a), v=Math.sin(a);
+        const footX = x+size*1.13*(u*c+v*s), footY=bottom+size*sp*(u*s-v*c);
+        line([x,base-3],[footX,footY],pole,1.6);
+        line([footX-1.5,footY],[footX+1.5,footY],'#384b60',2);
+      }
+      const vtx = (u,v,z) => [x+size*(u*c+v*s),top+size*((u*s-v*c)*sp-z*cp)];
+      const face=(axis,sign,color)=>{
+        const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{
+          const xyz=[a,b]; xyz.splice(axis,0,sign);
+          return vtx(.56*xyz[0],1.04*xyz[1],.83*xyz[2]);
+        });
+        polygon(corners,color,edge);
+      };
+      face(0,s>0 ? 1 : -1,s*dir<0 ? color : (id ? '#f3ad87':'#89bfdf'));
+      face(1,c>0 ? -1 : 1,color);
+      face(2,1,id ? '#ffe1cb' : '#c6e5fa');
+      // Short wavefronts mark the inward-facing antenna side.
+      const ax = -dir*c, ay=-dir*s*sp+(id ? .14 : .28)*cp;
+      const strength=Math.hypot(ax,ay);
+      if (strength>.39) {
+        const angle=Math.atan2(ay,ax);
+        for (const distance of [1.24,1.61]) {
+          ctx.beginPath(); ctx.arc(x,top,size*distance,angle-.43,angle+.43);
+          ctx.strokeStyle=color; ctx.lineWidth=1.5; ctx.stroke();
+        }
+      }
+      const y=top-size-18;
+      ctx.fillStyle='#fff';
+      ctx.fillRect(x-width/2,y-11,width,22);
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillStyle=edge;
+      ctx.font='600 '+(small?12:14)+'px Arial, sans-serif';
+      ctx.fillText('Radar '+(id+1),x+8,y+.5);
+      ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x-(small?23:29),y,small?4:5,0,Math.PI*2); ctx.fill();
+    }
+    device(0); device(1);
+  }
+
   async function image(name) {
     const response = await fetch('assets/walk/' + name + '.webp');
     if (!response.ok) throw Error('Unable to load figure');
@@ -26,6 +154,7 @@
   // A single azimuth sheet contains all 20 frames at all three elevations.
   // Scrubbing and tilting always use an already decoded image.
   function draw() {
+    clearPoint();
     const sheet = cache.get(angle);
     if (!sheet) return;
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -41,7 +170,9 @@
     const c = Math.cos(az), s = Math.sin(az), cp = Math.cos(el), sp = Math.sin(el);
     const compact = w < 480;
     const chartHeight = compact ? h-52 : h;
-    const unit = Math.min((chartHeight-18)/(2*(cp+sp*.96)), (w-22)/2.16)*zoom;
+    const extent = clamp((w-96)/412,1.02,1.8);
+    const halfDepth = Math.max(1.05,Math.abs(s)*extent + Math.abs(c)*.72);
+    const unit = Math.min((chartHeight-24)/(2*(cp+sp*halfDepth)), (w-24)/(2*(Math.abs(c)*extent+Math.abs(s)*.72)))*zoom;
     const cx = w/2, cy = chartHeight/2;
     const project = (x,y,z) => [cx + unit*(c*x+s*y), cy - unit*((c*y-s*x)*sp+z*cp)];
     const line = (a,b,color,width=1) => {
@@ -50,23 +181,31 @@
       ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
     };
     // A dimensionless orientation grid follows the selected camera.
-    const r = .72, farX = s>0 ? -r : r, farY = c>0 ? r : -r;
+    const r = .72, farX = s>0 ? -extent : extent, farY = c>0 ? r : -r;
     for (let i=0; i<=6; ++i) {
       const t = r*(i/3-1), z = i/3-1;
       const floor = (i===0 || i===6) ? '#a2b2bf' : '#d3dde5';
       const wall = (i===0 || i===6) ? '#c4d0da' : '#e4ebf0';
-      line(project(t,-r,-1), project(t,r,-1), floor);
-      line(project(-r,t,-1), project(r,t,-1), floor);
-      line(project(t,farY,-1), project(t,farY,1), wall);
+
+      line(project(-extent,t,-1), project(extent,t,-1), floor);
       line(project(farX,t,-1), project(farX,t,1), wall);
       if (i) {
-        line(project(-r,farY,z),project(r,farY,z),wall);
+        line(project(-extent,farY,z),project(extent,farY,z),wall);
         line(project(farX,-r,z),project(farX,r,z),wall);
       }
     }
+    const divisions = 2*Math.round(extent/.24);
+    for(let i=0;i<=divisions;++i) {
+      const x = extent*(2*i/divisions-1);
+      const edge = i===0 || i===divisions;
+      line(project(x,-r,-1),project(x,r,-1),edge ? '#a2b2bf' : '#d3dde5');
+      line(project(x,farY,-1),project(x,farY,1),edge ? '#c4d0da' : '#e4ebf0');
+    }
+    instruments(w,chartHeight,project,c,s,sp,cp,unit,extent,line);
     const idx = level*steps + frame, scale = unit/199.28;
-    ctx.drawImage(sheet,(idx%10)*272,Math.floor(idx/10)*440,272,440,
-                  cx-136*scale,cy-220*scale,272*scale,440*scale);
+    tile={sheet,sx:(idx%10)*272,sy:Math.floor(idx/10)*440,x:cx-136*scale,y:cy-220*scale,scale,h:chartHeight};
+    pixels=null;
+    ctx.drawImage(sheet,tile.sx,tile.sy,272,440,tile.x,tile.y,272*scale,440*scale);
 
     // Orientation only. All displayed detections and the body are raster pixels.
     const origin = compact ? [34,h-29] : [60,h-54];
@@ -172,7 +311,7 @@
     clearTimeout(timer);
     timer = setTimeout(neighbors,150);
   };
-  canvas.onpointerleave = () => { hovering=false; };
+  canvas.onpointerleave = () => { hovering=false; if (!pinned) clearPoint(); };
   canvas.onpointerdown = event => {
     if (!event.isPrimary || event.button!==0) return;
     neighbors();
@@ -180,11 +319,23 @@
     drag = {x:event.clientX, y:event.clientY, a:target, e:level, id:event.pointerId};
   };
   canvas.onpointermove = event => {
-    if (!drag || drag.id!==event.pointerId) return;
+    if (!drag) {
+      if (event.pointerType==='mouse' && !pinned) identify(event);
+      return;
+    }
+    if (drag.id!==event.pointerId) return;
+    if (Math.hypot(event.clientX-drag.x,event.clientY-drag.y)>6) drag.moved=true;
     const perStep = clamp(canvas.clientWidth/22,18,32);
     const a = wrap(drag.a+Math.round((event.clientX-drag.x)/perStep));
     const e = clamp(drag.e+Math.round((drag.y-event.clientY)/68),0,2);
     if (a!==target || e!==level) orient(a,e);
+  };
+  canvas.onpointerup = event => {
+    if (drag && drag.id===event.pointerId && !drag.moved) {
+      identify(event);
+      pinned = !$('probe').hidden;
+    }
+    drag=null;
   };
   canvas.onlostpointercapture = () => { drag=null; };
   canvas.onkeydown = event => {
@@ -193,6 +344,7 @@
       case 'ArrowRight': orient(target+1,level); break;
       case 'ArrowUp': orient(target,level+1); break;
       case 'ArrowDown': orient(target,level-1); break;
+      case 'Escape': clearPoint(); break;
       case 'Home': reset(); break;
       case '+': case '=': magnify(zoom+.25); break;
       case '-': magnify(zoom-.25); break;

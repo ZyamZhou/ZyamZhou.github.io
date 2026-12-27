@@ -80,3 +80,9 @@ figcaption {color:var(--sub); font-size:.85rem; margin-top:9px}
   .hint {left:76px; right:0; bottom:14px; text-align:center; font-size:.8rem}
   #status {bottom:54px; left:3px}
 }
+
+#scene[data-source] {cursor:crosshair}
+#probe {pointer-events:none; position:absolute; width:16px; height:16px; margin:-8px; border:2px solid white; border-radius:50%; box-shadow:0 0 0 1.5px var(--source)}
+#probe span {display:block; position:absolute; bottom:25px; left:50%; transform:translateX(-50%); background:white; color:var(--ink); padding:3px 9px; border:1px solid var(--source); border-radius:3px; white-space:nowrap; font:600 13px/1.4 var(--sans)}
+#probe span::before {content:""; display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; background:var(--source)}
+#probe.below span {bottom:auto; top:25px}
