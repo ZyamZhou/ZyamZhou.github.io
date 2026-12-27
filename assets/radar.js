@@ -70,7 +70,7 @@
     const center = w/2;
     const size = small ? 12 : 16;
     const dx = w<380 ? 36 : small ? 42 : 58;
-    const margin = Math.min(center-dx, Math.max(unit*.70+size*1.2,center*.34));
+    const margin = Math.min(center-dx, Math.max(unit*.92+size*1.2,center*.34));
     const side = c>=-1e-7 ? 1 : -1;
     const outward = extent-.18;
     const floor = -1;
@@ -170,7 +170,7 @@
     const c = Math.cos(az), s = Math.sin(az), cp = Math.cos(el), sp = Math.sin(el);
     const compact = w < 480;
     const chartHeight = compact ? h-52 : h;
-    const extent = clamp((w-96)/412,1.02,1.8);
+    const extent = clamp((w-96)/412,1.22,1.8);
     const halfDepth = Math.max(1.05,Math.abs(s)*extent + Math.abs(c)*.72);
     const unit = Math.min((chartHeight-24)/(2*(cp+sp*halfDepth)), (w-24)/(2*(Math.abs(c)*extent+Math.abs(s)*.72)))*zoom;
     const cx = w/2, cy = chartHeight/2;
@@ -182,6 +182,16 @@
     };
     // A dimensionless orientation grid follows the selected camera.
     const r = .72, farX = s>0 ? -extent : extent, farY = c>0 ? r : -r;
+    const plane = (corners,color) => {
+      ctx.beginPath();
+      for (const point of corners) ctx.lineTo(...project(...point));
+      ctx.closePath();
+      ctx.fillStyle=color;
+      ctx.fill();
+    };
+    plane([[farX,-r,-1],[farX,r,-1],[farX,r,1],[farX,-r,1]],'#f2f6f9');
+    plane([[-extent,farY,-1],[extent,farY,-1],[extent,farY,1],[-extent,farY,1]],'#f9fbfc');
+    plane([[-extent,-r,-1],[-extent,r,-1],[extent,r,-1],[extent,-r,-1]],'#e9f0f5');
     for (let i=0; i<=6; ++i) {
       const t = r*(i/3-1), z = i/3-1;
       const floor = (i===0 || i===6) ? '#a2b2bf' : '#d3dde5';
@@ -203,7 +213,10 @@
     }
     instruments(w,chartHeight,project,c,s,sp,cp,unit,extent,line);
     const idx = level*steps + frame, scale = unit/199.28;
-    tile={sheet,sx:(idx%10)*272,sy:Math.floor(idx/10)*440,x:cx-136*scale,y:cy-220*scale,scale,h:chartHeight};
+    // Illustrative motion only. No room measurements or tracking data.
+    const progress = frame/(steps-1)-.5;
+    const [walkX,walkY] = project(-.78*progress,0,0);
+    tile={sheet,sx:(idx%10)*272,sy:Math.floor(idx/10)*440,x:walkX-136*scale,y:walkY-220*scale,scale,h:chartHeight};
     pixels=null;
     ctx.drawImage(sheet,tile.sx,tile.sy,272,440,tile.x,tile.y,272*scale,440*scale);
 
@@ -358,6 +371,41 @@
       requestAnimationFrame(() => { queued=false; draw(); });
     }
   }).observe(canvas);
+
+  // Use the native 50 ms interval. A slow display advances one frame at a time.
+  const play = $('play');
+  let playback = null, deadline = 0;
+  function setPlaying(active) {
+    if (playback !== null) cancelAnimationFrame(playback);
+    play.classList.toggle('playing',active);
+    play.querySelector('span').textContent = active ? 'Pause' : 'Start';
+    play.title = active ? 'Pause playback' : 'Start playback';
+    deadline = 0;
+    playback = active ? requestAnimationFrame(advance) : null;
+  }
+  function advance(now) {
+    if (!cache.has(angle) || panels.includes(undefined) || panels.length < 4) {
+      deadline = 0;
+    } else if (!deadline) {
+      if (frame===steps-1) select(0);
+      deadline = now+50;
+    } else if (now>=deadline) {
+      select((frame+1)%steps);
+      deadline = Math.max(deadline+50,now);
+    }
+    playback = requestAnimationFrame(advance);
+  }
+  function pausePlayback() {
+    if (playback !== null) setPlaying(false);
+  }
+  play.onclick = () => setPlaying(playback === null);
+  seek.addEventListener('pointerdown',pausePlayback);
+  seek.addEventListener('input',pausePlayback);
+  $('prev').addEventListener('click',pausePlayback);
+  $('next').addEventListener('click',pausePlayback);
+  canvas.addEventListener('pointerup',() => { if (pinned) pausePlayback(); });
+  document.addEventListener('visibilitychange',() => { if (document.hidden) pausePlayback(); });
+  window.addEventListener('pagehide',pausePlayback);
 
   select(0);
   request(0);

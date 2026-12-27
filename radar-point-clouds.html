@@ -6,8 +6,8 @@
   <meta name="description" content="Explore simulated 3D point clouds from two mmWave radars observing the same walk in the S5-D2 sequence.">
   <title>Simulating mmWave Radar Point Clouds | Zimeng Zhou</title>
   <link rel="stylesheet" href="assets/site.css?v=smpl">
-  <link rel="stylesheet" href="assets/radar.css?v=sources20">
-  <script defer src="assets/radar.js?v=sources20"></script>
+  <link rel="stylesheet" href="assets/radar.css?v=walkroom2">
+  <script defer src="assets/radar.js?v=walkroom2"></script>
 </head>
 <body>
   <a class="skip" href="#visualization">Skip to visualization</a>
@@ -26,7 +26,7 @@
   </header>
   <main class="wrap cloud-page" id="visualization">
     <h1>Simulating mmWave Radar Point Clouds</h1>
-    <p class="intro">Blue points show detections from Radar 1 and orange points from Radar 2. Hover over a point or tap it to see which radar detected it.</p>
+    <p class="intro">Select Start to play the sequence, or drag the slider to inspect a frame. Hover over a point or tap it to identify its radar.</p>
     <figure aria-label="Synchronized point clouds from one simulated walk">
       <div class="viewer" id="viewer">
         <div class="toolbar">
@@ -48,6 +48,10 @@
           <span class="hint">Drag to rotate and tilt</span>
         </div>
         <div class="transport">
+          <button id="play" type="button" aria-controls="scene seek rd mv" title="Start playback">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5 14 8 3 14.5Z"/><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/></svg>
+            <span>Start</span>
+          </button>
           <div class="frame">Frame <strong id="frame">1</strong> / 20</div>
           <button id="prev" disabled aria-label="Previous frame" title="Previous frame"><svg viewBox="0 0 20 20"><path d="M13 4l-6 6 6 6"/></svg></button>
           <input type="range" min="1" max="20" value="1" step="1" id="seek" aria-label="Frame">
@@ -60,12 +64,12 @@
         </div>
         <p id="spectra-status" role="status"></p>
       </div>
-      <figcaption>Keeping Pace · S5-D2 · 20 frames at 50 ms intervals. Radar positions are schematic and not to scale. Both plots show Radar 1 at the selected frame.</figcaption>
+      <figcaption>Keeping Pace · S5-D2 · 20 frames at 50 ms intervals. The room, radar placement and walking path are schematic. The body poses and detections come from the simulation. Both plots show Radar 1.</figcaption>
     </figure>
     <section class="notes" aria-label="Reading the figure">
       <div>
-        <h2>How the views align</h2>
-        <p>The radars face each other, with Radar 1 mounted higher than Radar 2. I matched their timestamps to correct a 150 ms start offset. Each view centers on the pelvis of the SMPL body model and shows only the selected frame. Drag horizontally to rotate or vertically to change the elevation.</p>
+        <h2>Two views of the same walk</h2>
+        <p>The radars face each other, with Radar 1 mounted higher than Radar 2. I matched their timestamps to correct a 150 ms start offset. The room stays fixed as the SMPL model and both point clouds move together. Blue points come from Radar 1 and orange points from Radar 2.</p>
       </div>
       <div>
         <h2>From ADC samples to points</h2>
