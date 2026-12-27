@@ -377,6 +377,7 @@
   let playback = null, deadline = 0;
   function setPlaying(active) {
     if (playback !== null) cancelAnimationFrame(playback);
+    if (active && frame===steps-1) select(0);
     play.classList.toggle('playing',active);
     play.querySelector('span').textContent = active ? 'Pause' : 'Start';
     play.title = active ? 'Pause playback' : 'Start playback';
@@ -387,10 +388,10 @@
     if (!cache.has(angle) || panels.includes(undefined) || panels.length < 4) {
       deadline = 0;
     } else if (!deadline) {
-      if (frame===steps-1) select(0);
       deadline = now+50;
     } else if (now>=deadline) {
-      select((frame+1)%steps);
+      select(frame+1);
+      if (frame===steps-1) return setPlaying(false);
       deadline = Math.max(deadline+50,now);
     }
     playback = requestAnimationFrame(advance);
