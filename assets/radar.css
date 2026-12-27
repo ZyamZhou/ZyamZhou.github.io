@@ -2,85 +2,81 @@
 .cloud-page {display:block; padding-block:26px 40px}
 .cloud-page h1 {font:normal clamp(1.95rem,3.6vw,2.68rem)/1.1 var(--serif); letter-spacing:-.038em; text-wrap:balance}
 .intro {font-size:1rem; margin:9px 0 18px; line-height:1.54}
-.cloud-page figure {width:min(100%,max(920px,calc(166.67vh - 500px))); margin-inline:auto}
 .viewer {background:white; border-block:1px solid var(--line); font-variant-numeric:tabular-nums}
-.viewer button,.viewer select {
+.viewer button {
   font:inherit; color:var(--blue); border:0; background:transparent;
-  display:inline-flex; align-items:center; justify-content:center;
-  border-radius:4px; cursor:pointer; height:35px; min-width:34px; padding:0;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  border-radius:4px; cursor:pointer; height:36px; min-width:36px; padding:0 6px;
 }
 .viewer svg {height:19px; width:19px; stroke-width:1.65; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round}
-.viewer button:hover,.viewer select:hover {background-color:#e5edf1}
+.viewer button:enabled:hover {background-color:#e5edf1}
 .viewer button:disabled {opacity:.34; cursor:default}
-.viewer :focus-visible {outline:2px solid var(--blue); outline-offset:2px}
-.toolbar,.transport {display:flex; align-items:center; gap:14px; padding:9px 12px}
-.toolbar {justify-content:space-between; font-size:.94rem; padding-block:12px}
-.sources,.play-buttons {display:flex; align-items:center; gap:23px}
+.viewer :focus-visible {outline:2px solid var(--blue); outline-offset:-2px}
+.toolbar,.transport {display:flex; align-items:center; gap:10px; padding:8px 15px}
+.toolbar {justify-content:space-between; font-size:.92rem; padding-bottom:0}
+.sources,.camera {display:flex; align-items:center}
+.sources {gap:22px}
 .sources span {display:flex; align-items:center; gap:7px; white-space:nowrap}
 .sources i {width:10px; height:10px; border-radius:50%; background:#0067b2}
 .sources span:nth-child(2) i {background:#d74a0b}
 .sources span:nth-child(3) i {background:#bcc5ce; border:1px solid #9aa6af; border-radius:1px; width:12px; height:12px}
-.frame,.timer {font-size:.88rem; color:var(--sub); white-space:nowrap}
+.camera {font-size:.86rem; gap:3px}
+.camera #reset {margin-left:7px}
+.stage {position:relative; container-type:inline-size}
+#scene {display:block; width:100%; height:clamp(388px,52vh,540px); cursor:grab; touch-action:none; user-select:none}
+#scene:active {cursor:grabbing}
+.hint,#status {font-size:.84rem; color:var(--sub); position:absolute; pointer-events:none; bottom:12px; right:15px; background:rgb(255 255 255 / 94%); padding:1px 4px}
+#status {right:auto; left:12px}
+#status:empty,#spectra-status:empty {display:none}
+.transport {background:#f6f8fa; border-block:1px solid var(--line); font-size:.91rem; padding:7px 16px}
+.frame,.timer {color:var(--sub); white-space:nowrap}
 #frame,#elapsed {color:var(--ink); display:inline-block; text-align:right}
-#frame {min-width:3ch}
-#elapsed {min-width:4.6ch}
-.views,.viewer:not(.ready) .transport {display:none}
-.movie {overflow:hidden}
-.movie video {width:100%; display:block; height:auto; background:white}
-.ready .movie video {cursor:pointer}
-.transport {background:#f6f8fa; border-top:1px solid var(--line); gap:17px; margin-top:8px}
-.play-buttons {gap:4px}
-#play {width:36px; height:36px; border-radius:50%; color:white; background:var(--blue)}
-#play:hover {background:#123d5b}
-#play svg {height:20px; width:20px}
-#speed {min-width:67px; padding:0 5px; border:1px solid #bdcbd5; font-size:.87rem; color:var(--ink)}
+#frame {min-width:2ch; font-weight:600}
+#elapsed {min-width:4ch}
 #seek {--played:0%; appearance:none; height:32px; min-width:0; flex:1; margin:0; cursor:pointer; background:transparent; accent-color:var(--blue)}
 #seek::-webkit-slider-runnable-track {height:4px; background:linear-gradient(to right,var(--blue) var(--played),#c5d2db var(--played)); border-radius:4px}
 #seek::-moz-range-track {height:4px; background:linear-gradient(to right,var(--blue) var(--played),#c5d2db var(--played)); border-radius:4px}
 #seek::-webkit-slider-thumb {appearance:none; width:14px; height:14px; border-radius:50%; background:var(--blue); margin-top:-5px}
 #seek::-moz-range-thumb {width:14px; height:14px; border-radius:50%; background:var(--blue); border:none}
-figcaption {color:var(--sub); font-size:.85rem; display:flex; justify-content:space-between; gap:5px 16px; flex-wrap:wrap; margin-top:9px}
-.notes {margin-top:24px; padding-top:22px; border-top:1px solid var(--line); display:grid; grid-template-columns:1fr 1fr; gap:46px}
+.spectra {display:grid; grid-template-columns:1fr 1fr; padding-block:20px 9px; gap:12px}
+.spectra canvas {width:100%; height:auto; min-width:0; display:block}
+#spectra-status {font-size:.87rem; padding-bottom:12px; text-align:center}
+figcaption {color:var(--sub); font-size:.85rem; margin-top:9px}
+.notes {margin-top:23px; padding-top:22px; border-top:1px solid var(--line); display:grid; grid-template-columns:1fr 1fr; gap:46px}
 .notes h2 {font-size:1.65rem; margin-bottom:9px}
 .notes p {font-size:.96rem; line-height:1.65}
 .credits {font-size:.85rem; color:var(--sub); margin-top:18px; line-height:1.68}
-@media(max-width:740px) {
-  .cloud-page {padding-block:23px}
-  .intro {font-size:.96rem; margin:10px 0 16px}
+@media(max-width:760px) {
+  .cloud-page {padding-block:22px}
+  .intro {font-size:.95rem; margin:10px 0 16px}
   .notes {grid-template-columns:1fr; gap:18px; margin-top:20px; padding-top:18px}
-  .cloud-page figure {max-width:500px}
-  .ready .views {display:flex; justify-content:space-evenly; margin-bottom:10px; border-bottom:1px solid var(--line); font-size:.87rem}
-  .views button {padding:0 5px; border-radius:0; border-bottom:2px solid transparent}
-  .views [aria-pressed=true] {border-color:var(--blue); color:var(--ink); font-weight:600}
-  /* The five panels share a single video clock. Crop only the viewport. */
-  .ready .movie {position:relative; aspect-ratio:var(--plot-w) / var(--plot-h)}
-  .ready video {position:absolute; top:0; left:0; width:calc(192000% / var(--plot-w)); max-width:none;
-    transform:translate(calc(-100% * var(--plot-x) / 1920),calc(-100% * var(--plot-y) / 1152))}
-  [data-view=xz] {--plot-w:550; --plot-h:640; --plot-x:0; --plot-y:0}
-  [data-view=yz] {--plot-w:550; --plot-h:640; --plot-x:550; --plot-y:0}
-  [data-view=xy] {--plot-w:820; --plot-h:640; --plot-x:1100; --plot-y:0}
-  [data-view=rd] {--plot-w:960; --plot-h:512; --plot-x:0; --plot-y:640}
-  [data-view=mv] {--plot-w:960; --plot-h:512; --plot-x:960; --plot-y:640}
-  .toolbar,.transport {padding:10px 5px; gap:8px}
-  .sources {gap:13px; font-size:.84rem}
+  .spectra {grid-template-columns:minmax(0,1fr); justify-items:center; gap:14px}
+  .spectra canvas {max-width:520px}
+  .toolbar,.transport {padding-inline:6px; gap:5px; font-size:.84rem}
+  .sources {gap:13px}
   .sources span {gap:5px}
   .sources i,.sources span:nth-child(3) i {width:9px; height:9px}
-  .play-buttons {gap:4px}
-  .frame,.timer {font-size:.78rem}
-  figcaption {font-size:.78rem}
+  figcaption {font-size:.8rem}
+  #scene {height:clamp(348px,48svh,460px)}
+  .hint {font-size:.79rem}
+  #status {bottom:2.1rem; left:4px; font-size:.76rem}
 }
-@media(max-width:540px) {
-  .transport {display:grid; grid-template-columns:auto 1fr auto; gap:1px 6px; padding:0 10px 9px}
-  .timer {text-align:center}
-  .play-buttons {gap:0}
-  #seek {grid-area:1/1/2/4; width:100%}
-  #speed {min-width:56px; font-size:.8rem; padding:0 3px}
-  #play {width:35px; height:35px}
+@media(max-width:510px) {
+  .camera #reset {margin-left:0}
+  .camera #reset span {display:none}
+  .sources {gap:11px}
+  .toolbar,.transport {padding-inline:2px}
+  .camera {gap:0}
+  .transport {gap:2px}
 }
-@media(max-width:380px) {
-  .toolbar {padding-inline:0}
-  .play-buttons button {min-width:31px}
-  .sources {gap:8px; font-size:.75rem}
-  .frame,.timer {font-size:.73rem}
-  .views button {font-size:.8rem}
+@media(max-width:370px) {
+  .sources {gap:7px}
+  .viewer button {min-width:30px; padding-inline:3px}
+  .toolbar,.transport {font-size:.76rem}
+}
+
+@container (width < 480px) {
+  #scene {height:clamp(378px,51svh,476px)}
+  .hint {left:76px; right:0; bottom:14px; text-align:center; font-size:.8rem}
+  #status {bottom:54px; left:3px}
 }
