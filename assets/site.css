@@ -130,3 +130,35 @@ footer .wrap {display:flex; align-items:center; justify-content:space-between; g
 .lesson-figure {margin:22px auto; text-align:center}
 .lesson-figure img {max-width:100%; width:min(100%,510px); height:auto}
 .lesson-figure figcaption {font-size:.91rem; color:var(--sub); margin-top:6px}
+
+/* Project preview and the shared navigation with Projects. */
+.radar-project {display:grid; grid-template-columns:minmax(0,1fr) 178px; gap:28px; align-items:center}
+.radar-project h3 {font:normal 1.3rem/1.35 var(--serif); letter-spacing:-.018em}
+.radar-project .when {margin-top:4px}
+.project-summary {font-size:.96rem; line-height:1.65; margin-top:9px}
+.cloud-link {display:block; overflow:hidden; border-radius:6px; text-decoration:none; color:#fff; background:var(--blue)}
+.cloud-link img {width:100%; height:auto; display:block; background:#0e2333}
+.cloud-link span {display:flex; justify-content:center; align-items:center; gap:9px; font-size:.87rem; padding:9px}
+.cloud-link:hover {background:#153e5a; color:#fff}
+.cloud-link:hover span {text-decoration:underline}
+.mast .brand {white-space:nowrap}
+.mast nav {flex-wrap:wrap}
+@media(max-width:940px) {
+  .radar-project {grid-template-columns:minmax(0,1fr) 155px; gap:17px}
+}
+@media(max-width:780px) {
+  .mast {align-items:flex-start; flex-direction:column; gap:6px; padding-block:12px}
+  .mast nav {gap:5px 16px}
+  .radar-project {display:block}
+  .cloud-link {margin-top:15px; display:inline-flex; align-items:center}
+  .cloud-link img {width:94px}
+  .cloud-link span {padding:0 16px}
+}
+@media print {
+  .radar-project {display:block}
+  .cloud-link {display:none}
+}
+@media(max-width:500px) {
+  .mast nav {display:grid; grid-template-columns:repeat(3,max-content); gap:5px 20px}
+  footer .wrap {flex-wrap:wrap; gap:5px 16px}
+}
