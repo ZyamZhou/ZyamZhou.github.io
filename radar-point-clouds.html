@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore simulated 3D point clouds from two mmWave radars observing the same walk in the S5-D2 sequence.">
+  <title>Simulating mmWave Radar Point Clouds | Zimeng Zhou</title>
+  <link rel="stylesheet" href="assets/site.css?v=projects">
+  <link rel="stylesheet" href="assets/radar.css">
+  <script defer src="assets/radar.js"></script>
+</head>
+<body>
+  <a class="skip" href="#visualization">Skip to visualization</a>
+  <header>
+    <div class="wrap mast">
+      <a class="brand" href="./">Zimeng Zhou</a>
+      <nav aria-label="Main navigation">
+        <a href="./#publications">Publications</a>
+        <a href="./#research">Research</a>
+        <a href="./#projects" aria-current="location">Projects</a>
+        <a href="./#education">Education</a>
+        <a href="tutorial.html">Tutorials</a>
+        <a href="photography.html">Photography</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap cloud-page" id="visualization">
+    <h1>Simulating mmWave Radar Point Clouds</h1>
+    <p class="intro">Two radars observe the same walk from opposite sides. Each dot marks a reflection detected in one radar’s simulated signal.</p>
+    <figure aria-label="Synchronized point clouds from one simulated walk">
+      <div class="viewer" id="viewer">
+        <div class="toolbar">
+          <div class="sources">
+            <span class="source"><i></i>Radar 1</span>
+            <span class="source"><i></i>Radar 2</span>
+          </div>
+          <div class="frame">Frame <span id="frame">1</span> / 243</div>
+        </div>
+        <div class="views" role="group" aria-label="Choose a view">
+          <button id="three" aria-pressed="true">3D point cloud</button>
+          <button id="top-view" aria-pressed="false">Top view</button>
+        </div>
+        <div class="movie">
+          <video id="walk" width="1440" height="648" playsinline muted loop controls preload="auto"
+                 aria-label="A walking person observed by two simulated radars, shown as blue and orange point clouds and a top view of their paths."
+                 src="assets/s5-d2-walk.mp4">
+            <a href="assets/s5-d2-walk.mp4">Watch the simulated radar sequence</a>
+          </video>
+        </div>
+        <div class="transport">
+          <div class="play-buttons">
+            <button id="prev" aria-label="Previous frame" title="Previous frame"><svg viewBox="0 0 20 20"><path d="M4 4v12"/><path fill="currentColor" stroke="none" d="M16 3 6 10l10 7z"/></svg></button>
+            <button id="play" aria-label="Play" title="Play" disabled>
+              <svg viewBox="0 0 20 20"><path id="play-icon" stroke="none" fill="currentColor" d="M5 2.4 17 10 5 17.6Z"/></svg>
+            </button>
+            <button id="next" aria-label="Next frame" title="Next frame"><svg viewBox="0 0 20 20"><path d="M16 4v12"/><path fill="currentColor" stroke="none" d="m4 3 10 7-10 7z"/></svg></button>
+          </div>
+          <input type="range" min="1" max="243" value="1" step="1" id="seek" aria-label="Frame" disabled>
+          <div class="timer"><span id="elapsed">0.00</span> / <span id="end">12.15</span> s</div>
+          <select id="speed" aria-label="Playback speed">
+            <option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+          </select>
+        </div>
+      </div>
+      <figcaption><span><strong>Keeping Pace</strong> · Walking sequence S5-D2 · 20 fps</span><a href="assets/s5-d2-walk.mp4">View video</a></figcaption>
+    </figure>
+    <section class="notes" aria-label="About this simulation">
+      <div>
+        <h2>From echoes to points</h2>
+        <p>I used the gait data and body mesh tools in <a href="https://github.com/wisermaclab/hermes">WiSeR’s HERMES simulator</a> to animate the walker. I then simulated the raw analog-to-digital converter (ADC) samples for each radar. My pipeline estimates range from the beat frequency and uses minimum variance distortionless response (MVDR) beamforming to estimate direction. A second detection pass recovers additional points around the torso.</p>
+      </div>
+      <div>
+        <h2>Reading the two views</h2>
+        <p>The radars see different parts of the body, so their point clouds can differ even at the same instant. I matched frames by timestamp to account for a 150 ms start offset. The 3D view follows the walker, with fainter dots marking the previous three frames. In the top view, each line traces the center of one radar’s point cloud over the preceding five seconds.</p>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap"><a href="./#projects">← Back to projects</a><span>Zimeng Zhou · McMaster University</span></div></footer>
+</body>
+</html>
