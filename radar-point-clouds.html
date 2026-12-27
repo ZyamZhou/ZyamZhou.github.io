@@ -6,8 +6,8 @@
   <meta name="description" content="Explore simulated 3D point clouds from two mmWave radars observing the same walk in the S5-D2 sequence.">
   <title>Simulating mmWave Radar Point Clouds | Zimeng Zhou</title>
   <link rel="stylesheet" href="assets/site.css?v=smpl">
-  <link rel="stylesheet" href="assets/radar.css?v=smpl">
-  <script defer src="assets/radar.js?v=smpl"></script>
+  <link rel="stylesheet" href="assets/radar.css?v=orbit20">
+  <script defer src="assets/radar.js?v=orbit20"></script>
 </head>
 <body>
   <a class="skip" href="#visualization">Skip to visualization</a>
@@ -26,56 +26,49 @@
   </header>
   <main class="wrap cloud-page" id="visualization">
     <h1>Simulating mmWave Radar Point Clouds</h1>
-    <p class="intro">Two simulated radars observe a person walking across a room. Each frame shows their detections over the corresponding SMPL body model.</p>
+    <p class="intro">Two simulated mmWave radars observe the same walk. Rotate the 3D view to compare their detections with the SMPL body model.</p>
     <figure aria-label="Synchronized point clouds from one simulated walk">
-      <div class="viewer" id="viewer" data-view="xz">
+      <div class="viewer" id="viewer">
         <div class="toolbar">
-          <div class="sources">
+          <div class="sources" aria-label="Legend">
             <span><i></i>Radar 1</span>
             <span><i></i>Radar 2</span>
             <span><i></i>SMPL</span>
           </div>
-          <div class="frame">Frame <span id="frame">1</span> / 243</div>
+          <div class="camera">
+            <button id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
+            <button id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 20 20"><path d="M4 10h12M10 4v12"/></svg></button>
+            <button id="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 20 20"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 6"/></svg><span>Reset view</span></button>
+          </div>
         </div>
-        <div class="views" role="group" aria-label="Choose a plot">
-          <button data-panel="xz" aria-pressed="true" aria-label="X–Z projection">X–Z</button>
-          <button data-panel="yz" aria-pressed="false" aria-label="Y–Z projection">Y–Z</button>
-          <button data-panel="xy" aria-pressed="false" aria-label="Top view">Top</button>
-          <button data-panel="rd" aria-pressed="false" aria-label="Range–Doppler map">Doppler</button>
-          <button data-panel="mv" aria-pressed="false" aria-label="MVDR spectrum">MVDR</button>
-        </div>
-        <div class="movie">
-          <video id="walk" width="1600" height="960" playsinline muted loop controls preload="auto"
-                 aria-label="A gray SMPL model walking between radars. Blue and orange points mark the current detections. The lower plots show Radar 1’s range–Doppler map and MVDR spectrum."
-                 src="assets/s5-d2-walk.mp4?v=smpl">
-            <a href="assets/s5-d2-walk.mp4?v=smpl">Watch the simulated radar sequence</a>
-          </video>
+        <div class="stage">
+          <canvas id="scene" tabindex="0" role="img" aria-label="3D view of two radar point clouds over a walking SMPL model. Drag or use the arrow keys to rotate and tilt. Use plus or minus to zoom and Home to reset."></canvas>
+          <div id="status" role="status">Loading view…</div>
+          <span class="hint">Drag to rotate and tilt</span>
         </div>
         <div class="transport">
-          <div class="play-buttons">
-            <button id="prev" aria-label="Previous frame" title="Previous frame"><svg viewBox="0 0 20 20"><path d="M4 4v12"/><path fill="currentColor" stroke="none" d="M16 3 6 10l10 7z"/></svg></button>
-            <button id="play" aria-label="Play" title="Play" disabled>
-              <svg viewBox="0 0 20 20"><path id="play-icon" stroke="none" fill="currentColor" d="M5 2.4 17 10 5 17.6Z"/></svg>
-            </button>
-            <button id="next" aria-label="Next frame" title="Next frame"><svg viewBox="0 0 20 20"><path d="M16 4v12"/><path fill="currentColor" stroke="none" d="m4 3 10 7-10 7z"/></svg></button>
-          </div>
-          <input type="range" min="1" max="243" value="1" step="1" id="seek" aria-label="Frame" disabled>
-          <div class="timer"><span id="elapsed">0.00</span> / <span id="end">12.15</span> s</div>
-          <select id="speed" aria-label="Playback speed">
-            <option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
-          </select>
+          <div class="frame">Frame <strong id="frame">1</strong> / 20</div>
+          <button id="prev" disabled aria-label="Previous frame" title="Previous frame"><svg viewBox="0 0 20 20"><path d="M13 4l-6 6 6 6"/></svg></button>
+          <input type="range" min="1" max="20" value="1" step="1" id="seek" aria-label="Frame">
+          <button id="next" aria-label="Next frame" title="Next frame"><svg viewBox="0 0 20 20"><path d="M7 4l6 6-6 6"/></svg></button>
+          <div class="timer"><span id="elapsed">0.00</span> s</div>
         </div>
+        <div class="spectra">
+          <canvas id="rd" width="960" height="512" role="img" aria-label="Radar 1 range–Doppler map. Each cell shows power by range and radial velocity."></canvas>
+          <canvas id="mv" width="960" height="512" role="img" aria-label="Radar 1 MVDR spectrum by range and horizontal direction cosine, maximized over elevation."></canvas>
+        </div>
+        <p id="spectra-status" role="status"></p>
       </div>
-      <figcaption><span>Keeping Pace · S5-D2 · 20 frames per second</span><a href="assets/s5-d2-walk.mp4?v=smpl">Full video</a></figcaption>
+      <figcaption>Keeping Pace · S5-D2 · 20 consecutive frames at 50 ms intervals. The plots show Radar 1 at the selected frame. The MVDR spectrum takes the maximum over elevation. Each plot uses its own peak as 0 dB.</figcaption>
     </figure>
     <section class="notes" aria-label="Reading the figure">
       <div>
-        <h2>Where do the points fall?</h2>
-        <p>Panels (a) and (b) show each detection’s height above the floor and horizontal offset from the pelvis. Panel (c) places both clouds in the room. I matched the radar frames by timestamp to correct a 150 ms start offset. Each view shows only the current frame, so differences between the two clouds are visible at the same instant.</p>
+        <h2>How the views align</h2>
+        <p>I matched the two radars by timestamp to correct a 150 ms start offset. Each view centers on the pelvis and shows only the selected frame. Drag horizontally to compare 36 azimuths or vertically to switch between three elevations. The viewer loads only rendered images.</p>
       </div>
       <div>
         <h2>From ADC samples to points</h2>
-        <p>I processed each radar’s simulated ADC samples independently. Panel (d) shows range and radial velocity for Radar 1. Panel (e) shows its minimum variance distortionless response (MVDR) spectrum, maximized over elevation. Each map uses its own peak as 0 dB for the current frame. My detector makes a second pass around the torso to recover more points.</p>
+        <p>I processed each radar’s simulated ADC samples independently. The range–Doppler map shows how radial velocity varies with range. I used minimum variance distortionless response (MVDR) beamforming to estimate direction, then searched the torso region again for weaker returns.</p>
       </div>
     </section>
     <p class="credits">I used the motion tools in <a href="https://github.com/wisermaclab/hermes">WiSeR’s HERMES</a> to adapt <a href="https://mocap.cs.cmu.edu/">CMU MoCap sequence 105_02</a> to this route. <a href="https://smpl.is.tue.mpg.de/bodylicense.html">SMPL-Body</a> courtesy of the Max Planck Institute for Intelligent Systems (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
