@@ -137,7 +137,7 @@ footer .wrap {display:flex; align-items:center; justify-content:space-between; g
 .radar-project .when {margin-top:4px}
 .project-summary {font-size:.96rem; line-height:1.65; margin-top:9px}
 .cloud-link {display:block; overflow:hidden; border-radius:6px; text-decoration:none; color:#fff; background:var(--blue)}
-.cloud-link img {width:100%; height:auto; display:block; background:#0e2333}
+.cloud-link img {width:100%; height:auto; display:block; background:white; border:1px solid var(--line); border-bottom:0; border-radius:6px 6px 0 0}
 .cloud-link span {display:flex; justify-content:center; align-items:center; gap:9px; font-size:.87rem; padding:9px}
 .cloud-link:hover {background:#153e5a; color:#fff}
 .cloud-link:hover span {text-decoration:underline}
@@ -151,7 +151,7 @@ footer .wrap {display:flex; align-items:center; justify-content:space-between; g
   .mast nav {gap:5px 16px}
   .radar-project {display:block}
   .cloud-link {margin-top:15px; display:inline-flex; align-items:center}
-  .cloud-link img {width:94px}
+  .cloud-link img {width:94px; border-radius:6px 0 0 6px; border-bottom:1px solid var(--line)}
   .cloud-link span {padding:0 16px}
 }
 @media print {

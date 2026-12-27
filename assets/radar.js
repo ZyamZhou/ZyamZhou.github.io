@@ -36,10 +36,11 @@
     video.currentTime = Math.min(count-1,Math.max(0,k))/fps;
     showPosition();
   }
-  function chooseView(plan) {
-    viewer.classList.toggle('show-plan',plan);
-    get('three').setAttribute('aria-pressed',!plan);
-    get('top-view').setAttribute('aria-pressed',plan);
+  function chooseView(button) {
+    viewer.dataset.view = button.dataset.panel;
+    for (const tab of viewer.querySelectorAll('[data-panel]')) {
+      tab.setAttribute('aria-pressed', tab === button);
+    }
   }
   function enable() {
     video.controls = false;
@@ -51,8 +52,9 @@
     get('next').onclick = () => jump(frameAt(video.currentTime)+1);
     seek.onpointerdown = () => video.pause();
     seek.oninput = () => jump(Number(seek.value)-1);
-    get('three').onclick = () => chooseView(false);
-    get('top-view').onclick = () => chooseView(true);
+    for (const tab of viewer.querySelectorAll('[data-panel]')) {
+      tab.onclick = () => chooseView(tab);
+    }
     speed.onchange = () => { video.playbackRate = Number(speed.value); };
     video.onplay = video.onpause = playbackChanged;
     video.onseeked = showPosition;
