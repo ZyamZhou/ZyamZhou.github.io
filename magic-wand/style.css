@@ -16,7 +16,9 @@ a{color:var(--violet)}
 .intro{max-width:75rem;padding:clamp(2.65rem,4.35vw,4.2rem) 1.3rem 1.1rem;margin:0 auto;text-align:center}
 .author{margin-top:1.25rem;color:#302c53;font-size:1.33rem;line-height:1.4;font-weight:700;letter-spacing:-.02em}
 .affiliation{color:#55596e;font-size:1.06rem;margin-top:.25rem}
-.affiliation span{padding:0 .4rem}
+.watermark{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .5rem;margin:.9rem auto .25rem;color:#60647a;font-size:.875rem;line-height:1.6}
+.watermark a{color:inherit;text-underline-offset:.2em;text-decoration-color:#b8bbca;font-variant-numeric:tabular-nums;white-space:nowrap}
+.watermark a:hover,.watermark a:focus-visible{color:var(--violet);text-decoration-color:currentColor}
 nav{display:flex;flex-wrap:wrap;gap:.65rem;justify-content:center;margin:1.25rem 0 .8rem}
 nav a{align-items:center;justify-content:center;display:inline-flex;gap:.5rem;background:#272838;color:white;padding:.48rem 1.13rem;border-radius:2rem;text-decoration:none;font-size:1rem;line-height:1.55;transition:background .18s ease}
 nav svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
@@ -78,7 +80,6 @@ footer a:hover{color:#392594}
  h1{font-size:clamp(1.9rem,6.2vw,2.46rem)}
  h1 span{display:inline}
  .affiliation{font-size:.94rem;line-height:1.42}
- .affiliation span{padding:0 .18rem}
  .author{font-size:1.16rem}
  nav{gap:.44rem}
  nav a{font-size:.93rem;padding:.5rem .86rem;gap:.38rem}
@@ -100,7 +101,6 @@ footer a:hover{color:#392594}
  nav a{padding:.54rem .77rem;font-size:.9rem}
  nav svg{width:1rem;height:1rem}
  .affiliation{max-width:18rem;margin:.3rem auto 0}
- .affiliation span:first-child{display:block;line-height:.36rem;color:transparent}
  .prose,.wrap{width:calc(100% - 2.25rem)}
 }
 @media(max-width:366px){
