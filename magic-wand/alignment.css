@@ -1,3 +1,7 @@
+nav .pending{display:inline-flex;position:relative;align-items:center;justify-content:center;gap:.45rem;background:#eeeff5;border:1px solid #dddfea;color:#5c5f74;cursor:default;font:400 1rem/1.55 DM,sans-serif;padding:.4rem 1.08rem}
+.pending svg{width:1rem;height:1rem}
+.pending span{display:none;position:absolute;top:calc(100% + .4rem);left:50%;transform:translateX(-50%);border-radius:.4rem;z-index:1;background:#272838;color:#fff;font-size:.86rem;padding:.34rem .62rem;white-space:nowrap}
+.pending:is(:hover,:focus) span{display:block}
 .alignment{border-top:1px solid #e4e4ef;margin-top:3.25rem;--first:#5744bd;--second:#00897d}
 .alignment .lead{margin-bottom:1.65rem}
 .replay{border:1px solid #dee1ee;border-radius:1rem;background:linear-gradient(#fff 20%,#fafbff 100%);overflow:hidden}
@@ -29,10 +33,12 @@
 #play-traces svg{width:1rem;height:1rem;fill:currentColor}
 #trace-progress{min-width:0;flex:1;height:1.4rem;accent-color:var(--violet);cursor:pointer}
 .explanation{font-size:1.02rem;line-height:1.6;margin:1.2rem auto .6rem;max-width:var(--measure);text-align:center;text-wrap:pretty}
-@media(max-width:795px) and (min-width:741px){nav a{padding-inline:.82rem}}
+@media(max-width:795px) and (min-width:741px){nav a,nav .pending{padding-inline:.82rem}}
 @media(max-width:740px){
- nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:25rem;margin-inline:auto}
- nav a{gap:.3rem;font-size:.9rem;padding:.5rem .2rem}
+ nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:25rem;margin-inline:auto}
+ nav>*{grid-column:span 2}
+ nav .pending:first-of-type{grid-column:2/span 2}
+ nav a,nav .pending{gap:.3rem;font-size:.9rem;padding:.5rem .2rem}
  .alignment{margin-top:2.5rem}
  .paths figcaption{font-size:1.06rem}
  .replay-head,.transport{padding:.8rem 1rem;gap:.8rem}
@@ -53,7 +59,7 @@
  #play-traces{min-width:5.7rem;font-size:.91rem;padding:.6rem .75rem}
  .transport{padding:.82rem}
 }
-@media(max-width:392px){nav svg{display:none}}
+@media(max-width:392px){nav svg{display:none}nav .pending svg{display:block;width:.84rem}.pending:last-child span{left:auto;right:0;transform:none}}
 
 .record-switch{display:flex;justify-content:center;gap:4px;padding:4px;background:#eeedf7;width:fit-content;max-width:100%;border-radius:2rem;margin:0 auto 1.6rem}
 .record-switch button[aria-pressed=true]{background:var(--violet);color:white}
