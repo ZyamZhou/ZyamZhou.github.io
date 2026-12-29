@@ -47,6 +47,11 @@ p {color:var(--copy)}
 .authors {color:var(--ink); font-size:.95rem; margin:7px 0 2px}
 .venue {font-size:.92rem; line-height:1.52}
 .paperlinks {display:flex; gap:7px 19px; flex-wrap:wrap; margin:8px 0 0; align-items:baseline; font-size:.88rem}
+.demo-links {gap:8px; margin-block:12px; align-items:center}
+.demo-links > * {padding:7px 12px; border-radius:5px; border:0; font:inherit; font-weight:600}
+.demo-links a {background:var(--blue); color:white; text-decoration:none}
+.demo-links a:hover {background:#153e5a; text-decoration:underline}
+.demo-links button:disabled {background:#edf1f4; color:var(--sub)}
 details {margin-top:9px; font-size:.88rem}
 summary {cursor:pointer; width:fit-content}
 pre {background:#f2f5f6; border-left:2px solid #9ab0bd; margin:8px 0 0; padding:12px 14px; font: .8rem/1.55 ui-monospace,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere}

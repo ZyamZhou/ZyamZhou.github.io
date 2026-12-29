@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Magic Wand estimates the relative pose of indoor mmWave radars from two simple motions. Explore the recordings and replay the 3D trajectory alignment.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>Magic Wand | 6-DoF Extrinsic Calibration for Distributed Indoor mmWave Radars</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="media/dm-700.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css?v=demos">
+<link rel="stylesheet" href="alignment.css?v=steps">
+<script src="demo.js?v=recordings" defer></script>
+<script src="alignment.js?v=steps" defer></script>
+</head>
+<body>
+<header class="intro" id="top">
+  <h1><span><strong>Magic Wand</strong>: 6-DoF Extrinsic Calibration</span> <span>for Distributed Indoor mmWave Radars</span></h1>
+  <p class="author">Zimeng Zhou, Rong Zheng</p>
+  <p class="affiliation">McMaster University <span aria-hidden="true">·</span> December 2026</p>
+  <nav aria-label="Project sections">
+    <a href="#abstract"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5Q7 4 12 6.5Q17 4 21 5.5V19Q16 17.4 12 20Q8 17.4 3 19ZM12 6.5V20"/></svg>Abstract</a>
+    <a href="#demos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.25" y="4.5" width="19.5" height="15" rx="3.2"/><path d="m10 9 5 3-5 3Z" fill="currentColor"/></svg>Demos</a>
+    <a href="#results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3V20H21M9 15v-5m5 5V5m5 10v-3" stroke-width="2.2"/></svg>Results</a>
+    <button class="pending" type="button" aria-disabled="true" aria-label="Paper, not yet available"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8l5 5v14H6zM14 3v5h5M9 12h7M9 16h6"/></svg>Paper<span aria-hidden="true">Not yet available</span></button>
+    <button class="pending" type="button" aria-disabled="true" aria-label="Code, not yet available"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></svg>Code<span aria-hidden="true">Not yet available</span></button>
+  </nav>
+  <a href="media/teaser.png" aria-label="Enlarge the Magic Wand figure"><img class="diagram" src="media/teaser.png" width="1982" height="652" alt="Walking gives the initial radar pose. Waving the reflector reduces mean rotation error from 14.33° to 10.78° and mean absolute translation error per coordinate from 34.4 to 23.9 cm." fetchpriority="high"></a>
+</header>
+<main>
+  <section class="abstract tint" id="abstract">
+    <div class="prose">
+      <h2>Abstract</h2>
+      <p>Millimetre-wave (mmWave) radar has gained increasing attention in indoor sensing owing to its advantages in privacy preservation and robustness to low-light conditions. Integrating observations from multiple mmWave radars can alleviate data sparsity and extend spatial coverage beyond that achievable with a single radar. Effective fusion of radar data, however, requires accurate knowledge of the relative positions and orientations of the radars. This paper thereby presents Magic Wand, a two-stage extrinsic calibration method for distributed indoor COTS mmWave radars.</p>
+      <p>The first stage achieves one-shot six-degree-of-freedom (6-DoF) extrinsic calibration with radar observations of a single trial of walk. Specifically, we estimate tilt (roll and pitch) by aligning the normals of the fitted walking planes, heading (yaw) by aligning the projected trajectories. To further reduce calibration errors, the second stage refines the initial pose estimate using the 3D trajectory of a handheld passive reflector, the Wand. To account for both measurement and synchronisation errors, we jointly estimate an integer frame offset and a rotation correction. We also establish design criteria for the Wand and experimentally evaluate its radar detectability across different ranges and orientations.</p>
+      <p>Across nine deployments with different mounting heights and boresight elevations, Magic Wand achieved a mean rotation error of 10.78° and a mean absolute translation error of 0.239 m per coordinate relative to optical motion capture.</p>
+    </div>
+  </section>
+  <section class="demos wrap" id="demos" aria-labelledby="demos-title">
+    <h2 id="demos-title">Demos</h2>
+    <p class="lead demo-intro">Explore the <a href="#data-visualization">recordings and point clouds</a>, then <a href="#alignment">replay the 3D alignment</a>.</p>
+    <section class="data-visualization" id="data-visualization" aria-labelledby="visualization-title">
+      <h3 id="visualization-title">Data Visualization</h3>
+      <p class="lead">The videos show the two motions used to collect calibration data. Compare the two radar views of a walk and a short Wand stroke recorded with the same radar placement.</p>
+      <div class="recordings">
+        <figure>
+          <video width="1080" height="1170" muted playsinline loop controls preload="auto" poster="media/walking-poster.webp" aria-label="Walking sequence for coarse calibration" aria-describedby="walk-caption" data-src="media/walking.mp4"></video>
+          <figcaption id="walk-caption"><h4>Walking <span>Coarse calibration</span></h4><p>Each radar tracks the participant through the shared field of view. Aligning these paths gives an initial estimate of the radars’ relative position and orientation.</p></figcaption>
+        </figure>
+        <figure>
+          <video width="1080" height="1170" muted playsinline loop controls preload="auto" poster="media/wand-poster.webp" aria-label="Wand waving sequence for fine calibration" aria-describedby="wand-caption" data-src="media/wand.mp4"></video>
+          <figcaption id="wand-caption"><h4>Wand waving <span>Fine calibration</span></h4><p>Moving the reflector at different heights adds vertical motion. Magic Wand uses the two tracks to refine the relative pose and estimate the frame offset between radars.</p></figcaption>
+        </figure>
+      </div>
+      <div class="radar" id="radar">
+        <h4>Radar views</h4>
+        <p class="lead">Each panel shows one radar’s detections in the OptiTrack world frame. Colour indicates radial speed. The orange marker and trail show the target’s position and path measured by OptiTrack.</p>
+        <div class="choose" role="tablist" aria-label="Radar recordings">
+          <button role="tab" type="button" id="tab-walk" aria-controls="radar-walk" aria-selected="true">Walking</button>
+          <button role="tab" type="button" id="tab-wave" aria-controls="radar-wave" aria-selected="false" tabindex="-1">Wand waving</button>
+        </div>
+        <figure id="radar-walk" role="tabpanel" aria-labelledby="tab-walk">
+          <video width="1800" height="1240" muted playsinline loop controls preload="auto" poster="media/walking-radar-poster.webp" data-src="media/walking-radar.mp4" aria-label="Radar 0 and Radar 1 point clouds during walking" aria-describedby="radar-walk-desc"></video>
+          <figcaption id="radar-walk-desc">Compare the two clusters of radar detections as the participant changes direction. The <a href="#walking-alignment">3D replay</a> shows how the walking paths give the initial radar pose.</figcaption>
+        </figure>
+        <figure id="radar-wave" role="tabpanel" aria-labelledby="tab-wave" hidden>
+          <video width="2160" height="1488" muted playsinline loop controls preload="auto" poster="media/wave-radar-poster.webp" data-src="media/wave-radar.mp4" aria-label="Two radars observing the same short Wand stroke" aria-describedby="radar-wave-desc"></video>
+          <figcaption id="radar-wave-desc">The Wand traces a W in 1.65 seconds. The <a href="#wand-alignment" id="wave-link">3D replay</a> below shows how the two views of this motion align.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="alignment" id="alignment" aria-labelledby="alignment-title">
+      <h3 id="alignment-title">Trajectory Alignment</h3>
+      <p class="lead">Walking gives the initial radar pose. The Wand then refines that estimate. In both replays, the radars stayed fixed during recording. The animation shows how their coordinate frames align.</p>
+      <div class="record-switch" role="group" aria-label="Select calibration stage">
+        <button type="button" data-trial="walk" id="walking-alignment" aria-pressed="true">Walking</button>
+        <button type="button" data-trial="wave" id="wand-alignment" aria-pressed="false">Wand waving</button>
+      </div>
+      <div class="replay">
+        <div class="replay-head">
+          <div class="key"><span>Radar 0</span><span>Radar 1</span></div>
+          <div role="group" aria-label="Compare alignment stages" class="modes">
+            <button type="button" data-pose="0" aria-pressed="false">Start</button>
+            <button type="button" data-pose="0.5" aria-pressed="false">Normals aligned</button>
+            <button type="button" data-pose="1" aria-pressed="true">Yaw aligned</button>
+          </div>
+        </div>
+        <div class="paths">
+          <figure id="pose-panel">
+            <figcaption>Estimated radar poses</figcaption>
+            <canvas id="setup-trace" tabindex="0" role="img" aria-label="Radar 0 stays fixed as the estimated position and orientation of Radar 1 change." aria-describedby="view-help view-keys"></canvas>
+          </figure>
+          <figure>
+            <figcaption id="trajectory-title">Walking planes and paths</figcaption>
+            <canvas id="detail-trace" tabindex="0" role="img" aria-label="The fitted walking planes align first, then the paths rotate about the shared normal." aria-describedby="view-help view-keys"></canvas>
+          </figure>
+        </div>
+        <div class="view-options">
+          <span id="view-help">Drag either view to rotate.</span>
+          <span class="sr-only" id="view-keys">Use the arrow keys to rotate, plus and minus to zoom, and Home to reset the view.</span>
+          <button type="button" id="reset-views"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2.5 8M3 4v6h6"/></svg>Reset views</button>
+        </div>
+        <div class="stage-summary" id="walk-status">
+          <div class="metric">
+            <svg viewBox="0 0 100 80" aria-hidden="true">
+              <path d="M13 68H87" class="guide"/>
+              <g class="purple"><path d="M50 68V9M45 16L50 9L55 16"/></g>
+              <g class="green" id="tilt-arrow"><path d="M50 68V9M45 16L50 9L55 16M13 68H87"/></g>
+            </svg>
+            <div><h4>1. Align plane normals</h4><p>Angle between normals</p><b id="tilt-value">6.52°</b></div>
+          </div>
+          <div class="metric">
+            <svg viewBox="0 0 100 80" aria-hidden="true">
+              <circle cx="50" cy="41" r="32" class="guide"/>
+              <path class="guide" d="M18 41H82M50 9V73"/>
+              <path class="purple" d="M50 41V8M45 15L50 8L55 15"/>
+              <path id="yaw-sector" fill="#00897d22"/>
+              <g class="green" id="yaw-arrow"><path d="M50 41V8M45 15L50 8L55 15"/></g>
+              <circle cx="50" cy="41" r="3" fill="#434863"/>
+            </svg>
+            <div><h4>2. Adjust yaw</h4><p>Rotation about the shared normal</p><b id="yaw-value">0.00°</b></div>
+          </div>
+        </div>
+        <div class="loss-panel" id="wave-status" hidden>
+          <div class="loss-reading">
+            <h4>Relative loss</h4>
+            <b id="loss-value">1.000</b>
+            <p id="step-label">Walking estimate</p>
+          </div>
+          <div class="curve-container">
+            <svg id="loss-curve" role="img" aria-label="Weighted trajectory loss relative to the initial walking estimate"></svg>
+            <span>Optimisation step</span>
+          </div>
+        </div>
+        <div class="transport">
+          <button id="play-traces" type="button" aria-label="Replay alignment"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l11 7-11 7z"/></svg><span>Replay</span></button>
+          <input aria-label="Alignment progress" id="trace-progress" type="range" min="0" max="1000" value="1000">
+        </div>
+      </div>
+      <p class="explanation" id="pose-note">The arrows show the normals to the fitted walking planes. Once the arrows point in the same direction, Radar 1’s path rotates about the shared normal to align the headings.</p>
+      <p class="setup-note">The two radars differed in height by only 8 mm and had little relative tilt. As a result, yaw and horizontal translation are much more visible than roll, pitch and vertical translation.</p>
+    </section>
+  </section>
+  <section class="tint results" id="results">
+    <div class="wrap">
+      <h2>Results across nine deployments</h2>
+      <p class="lead">Wand refinement reduced both mean errors. Rotation improved in seven deployments and translation improved in six.</p>
+      <div class="charts">
+        <figure>
+          <figcaption>Mean rotation error</figcaption>
+          <div class="bar"><span>Coarse</span><i style="--v:95.53%" aria-hidden="true"></i><b>14.33°</b></div>
+          <div class="bar fine"><span>Coarse + Fine</span><i style="--v:71.87%" aria-hidden="true"></i><b>10.78°</b></div>
+        </figure>
+        <figure>
+          <figcaption>Mean translation error</figcaption>
+          <div class="bar"><span>Coarse</span><i style="--v:95.56%" aria-hidden="true"></i><b>0.344 m</b></div>
+          <div class="bar fine"><span>Coarse + Fine</span><i style="--v:66.39%" aria-hidden="true"></i><b>0.239 m</b></div>
+        </figure>
+      </div>
+      <p class="note">Rotation error measures the angle between the estimated and reference orientations. Translation error is the mean absolute error per coordinate. Each deployment contributes equally to the reported means.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <p class="credits"><b>Zimeng Zhou, Rong Zheng</b></p>
+  <p><a class="group" href="https://wiser.cas.mcmaster.ca/" rel="noreferrer">WiSeR Group</a>, McMaster University</p>
+  <div class="notices wrap">
+    <p>© 2026 Zimeng Zhou. All rights reserved.</p>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+</body>
+</html>
