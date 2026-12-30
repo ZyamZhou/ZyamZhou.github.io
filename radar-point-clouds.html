@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore simulated 3D point clouds from two mmWave radars observing the same walk in the S5-D2 sequence.">
+  <meta name="description" content="Explore simulated 3D point clouds from two mmWave radars observing the same walk.">
   <title>Simulating mmWave Radar Point Clouds | Zimeng Zhou</title>
   <link rel="stylesheet" href="assets/site.css?v=smpl">
   <link rel="stylesheet" href="assets/radar.css?v=walkroom2">
@@ -64,16 +64,16 @@
         </div>
         <p id="spectra-status" role="status"></p>
       </div>
-      <figcaption>Keeping Pace · S5-D2 · 20 frames at 50 ms intervals. The room, radar placement and walking path are schematic. The body poses and detections come from the simulation. Both plots show Radar 1.</figcaption>
+      <figcaption>20 frames at 50 ms intervals. The room, radar placement and walking path are schematic. The body poses and detections come from the simulation. Both plots show Radar 1.</figcaption>
     </figure>
     <section class="notes" aria-label="Reading the figure">
       <div>
         <h2>Two views of the same walk</h2>
-        <p>The radars face each other, with Radar 1 mounted higher than Radar 2. I matched their timestamps to correct a 150 ms start offset. The room stays fixed as the SMPL model and both point clouds move together. Blue points come from Radar 1 and orange points from Radar 2.</p>
+        <p>The radars face each other, with Radar 1 mounted higher than Radar 2. The room stays fixed as the SMPL model and both point clouds move together. Blue points come from Radar 1 and orange points from Radar 2.</p>
       </div>
       <div>
-        <h2>From ADC samples to points</h2>
-        <p>I processed each radar’s simulated ADC samples independently. The range–Doppler map shows how radial velocity varies with range. I used minimum variance distortionless response (MVDR) beamforming to estimate direction, then searched the torso region again for weaker returns. The MVDR plot shows the maximum over elevation. Each plot uses its own peak as 0 dB.</p>
+        <h2>Reading the radar plots</h2>
+        <p>Both plots show data from Radar 1. The range–Doppler map shows signal strength by range and radial velocity. The MVDR spectrum shows signal strength by range and direction. In each plot, 0 dB marks the strongest signal.</p>
       </div>
     </section>
     <p class="credits">I used the motion tools in <a href="https://github.com/wisermaclab/hermes">WiSeR’s HERMES</a> to adapt <a href="https://mocap.cs.cmu.edu/">CMU MoCap sequence 105_02</a> to this route. <a href="https://smpl.is.tue.mpg.de/bodylicense.html">SMPL-Body</a> courtesy of the Max Planck Institute for Intelligent Systems (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
